@@ -1,0 +1,22 @@
+import test from 'node:test';
+import assert from 'node:assert';
+import { spawn } from 'node:child_process';
+test('no login, private documents, CSRF, expiry time', { timeout: 30000 }, async t => {
+  const B = 'http://127.0.0.1:3999';
+  const s = spawn('node', ['server.js'], { env: { ...process.env, PORT: 3999, DATA_DIR: '/tmp/airslide-test' } });
+  t.after(() => s.kill());
+  for (let i = 0; i < 50 && !(await fetch(B + '/api/health').catch(() => null)); i++) await new Promise(r => setTimeout(r, 200));
+  const visitor = async () => { const r = await fetch(B + '/api/documents'); return { cookie: r.headers.get('set-cookie').split(';')[0] }; };
+  assert.match((await fetch(B + '/')).headers.get('permissions-policy'), /microphone=\(self\)/);
+  const a = await visitor(), b = await visitor();
+  const send = (body, name) => { const f = new FormData(); f.append('file', new Blob([body]), name); return fetch(B + '/api/documents/upload', { method: 'POST', body: f, headers: a }); };
+  assert.equal((await send('nope', 'a.exe')).status, 415);
+  const m = await (await send('%PDF-1.4\n%%EOF\n', 'a.pdf')).json();
+  assert.equal(m.expiresAt - m.uploadedAt, 172800000);
+  const url = `${B}/api/documents/${m.id}`;
+  assert.equal((await fetch(url + '/download', { headers: a })).status, 200);
+  assert.equal((await fetch(url + '/download', { headers: b })).status, 404);
+  assert.equal((await fetch(url, { method: 'DELETE', headers: { ...a, origin: 'https://evil.test' } })).status, 403);
+  assert.equal((await fetch(url, { method: 'DELETE', headers: a })).status, 204);
+  assert.equal((await fetch(B + '/nothing')).status, 404);
+});

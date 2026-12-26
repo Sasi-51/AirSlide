@@ -1,0 +1,18 @@
+import fs from 'fs/promises';
+import path from 'path';
+import { Worker } from 'bullmq';
+import { assertConfig } from './config.js';
+import { redis } from './queue.js';
+import { createStore } from './storage.js';
+import { processDocument } from './convert.js';
+assertConfig();
+const dir = path.resolve(process.env.DATA_DIR || '/tmp/airslide');
+await fs.mkdir(path.join(dir, 'tmp'), { recursive: true });
+const store = await createStore(dir);
+await store.verify();
+const worker = new Worker('convert', job => processDocument(store, job.data.id, dir, job.attemptsMade + 1 >= job.opts.attempts), { connection: await redis(), concurrency: 1 });
+worker.on('error', e => console.error('worker', e.message));
+console.log('conversion worker ready');
+const shutdown = async () => { await worker.close(); await store.close(); process.exit(0); };
+process.on('SIGTERM', shutdown);
+process.on('SIGINT', shutdown);

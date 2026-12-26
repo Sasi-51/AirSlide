@@ -1,0 +1,11 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AirSlide remote</title><link rel="stylesheet" href="style.css"><style>body{background:radial-gradient(circle at 50% 0,#1a3440,#080d18 60%);font-family:system-ui,sans-serif}#home{max-width:520px;padding:26px 18px}#info{padding:14px;border:1px solid #39546a;background:#101c2a;border-radius:12px;color:#61e0d2;text-align:center}#pad{height:36vh;min-height:220px;border:1px solid #52718a;border-radius:22px;background:linear-gradient(145deg,#15293a,#101522);display:grid;place-items:center;color:#a9bbcd;box-shadow:inset 0 0 35px #57dfd015;touch-action:none;user-select:none}#home .row{display:flex}#home .row button{flex:1;min-height:48px}#home button{border-radius:12px}#home p{color:#a7b5c6}#home [data-c]{min-height:42px;margin:3px}#home button:active{transform:scale(.97);border-color:#58e0d0}#home label{font-size:13px}</style>
+<main id="home"><div style="text-align:center;margin:4px 0 22px"><div style="font-size:11px;letter-spacing:.22em;color:#58e0d0">AIRSLIDE REMOTE</div><h1 style="font-size:30px;margin:7px 0">Your phone. Your stage.</h1><p style="font-size:12px">Connected controls · No app required</p></div><p id="info" role="status">Connecting…</p>
+<div class="row"><button data-c="prev">Previous</button><button data-c="next">Next</button></div>
+<div id="pad">Touch and move to point</div>
+<p><label><input id="pen" type="checkbox"> Draw while touching</label></p>
+<div class="row"><button id="tilt">Tilt pointer on/off</button><button id="center">Recentre</button></div>
+<p><button data-c="pen">Pen</button> <button data-c="high">Highlighter</button> <button data-c="erase">Eraser</button> <button data-c="laser">Pointer</button> <button data-c="redo">Redo</button> <button data-c="in">Zoom in</button> <button data-c="out">Zoom out</button></p>
+<p><button id="bye">Disconnect</button> <button id="again" hidden>Reconnect</button></p>
+<p><button data-c="first">First</button> <button data-c="last">Last</button> <button data-c="start">Start</button> <button data-c="stop">Stop</button> <button data-c="black">Blank</button> <button data-c="undo">Undo</button> <button data-c="clear">Clear</button></p>
+</main><script src="remote.js"></script></html>

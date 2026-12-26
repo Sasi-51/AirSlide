@@ -1,0 +1,18 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Document {
+  id         String  @id @db.Uuid
+  name       String
+  uploadedAt BigInt  @map("uploaded_at")
+  expiresAt  BigInt  @map("expires_at")
+  owner      String?
+  status     String? @default("ready")
+  ext        String?
+
+  @@index([owner])
+  @@index([expiresAt])
+  @@map("documents")
+}
